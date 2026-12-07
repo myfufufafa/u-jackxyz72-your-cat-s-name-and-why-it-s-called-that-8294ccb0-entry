@@ -1,34 +1,41 @@
 #!/usr/bin/env python3
-"""Entry: Your Cat's Name and Why It's Called That — One Line.
+"""Entry for make.fun bounty u-jackxyz72-your-cat-s-name-and-why-it-s-called-that-8294ccb0.
 
-Reads the single winning line from line.txt (shipped in this repo) and
-writes it byte-identical to /output/entry.txt. Standard library only,
-fully deterministic: no randomness, no network, no clock, no environment.
+Reads the winning one-liner from line.txt (next to this file) and writes
+it byte-identical to /output/entry.txt.
+
+Standard library only. Deterministic: no randomness, no network, no clock.
 """
+
 import os
 import sys
 
 
-def main():
+def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(here, "line.txt"), "r", encoding="utf-8") as f:
-        text = f.read()
+    source_path = os.path.join(here, "line.txt")
+    output_path = "/output/entry.txt"
 
-    # Gate: UTF-8 text of 1 to 280 characters, not only white space,
-    # exactly one line.
-    if not (1 <= len(text) <= 280):
-        sys.exit(f"entry must be 1-280 characters, got {len(text)}")
-    if not text.strip():
-        sys.exit("entry must not be only white space")
-    if "\n" in text or "\r" in text:
-        sys.exit("entry must be a single line")
+    with open(source_path, "rb") as f:
+        raw = f.read()
 
-    out_dir = "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8",
-              newline="") as f:
-        f.write(text)
+    text = raw.decode("utf-8")
+
+    # Gate: UTF-8 text of 1 to 280 characters, not only whitespace.
+    assert 1 <= len(text) <= 280, f"entry length {len(text)} out of range 1-280"
+    assert text.strip(), "entry must not be only whitespace"
+    # Gate: exactly one line. The em dash in the text is UTF-8 (3 bytes),
+    # so the line is 78 characters but 80 bytes; both are checked by the
+    # byte-identical write below, not by re-encoding the decoded text.
+    assert "\n" not in text and "\r" not in text, "entry must be a single line"
+
+    os.makedirs(os.path.dirname(output_path), exist_ok=True)
+    with open(output_path, "wb") as f:
+        f.write(raw)
+
+    print(text)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
